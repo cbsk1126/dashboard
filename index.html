@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>행복천 앱 대시보드</title>
+<meta name="description" content="행복천님이 직접 만든 웹앱 10개를 분류별로 한눈에 모아 둔 대시보드">
+<meta property="og:title" content="🧩 행복천 앱 대시보드">
+<meta property="og:description" content="내가 만든 웹앱 10개를 분류별로 한눈에 모아 뒀어요">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --soft: #ebedf0;
+    --ink: #1b1d21;
+    --muted: #646b75;
+    --line: rgba(27, 29, 33, 0.09);
+    --accent: #1d6f52;
+    --accent-soft: rgba(29, 111, 82, 0.11);
+    --shadow: 0 8px 24px rgba(20, 24, 31, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121417;
+      --card: #1b1e23;
+      --soft: #252930;
+      --ink: #f1f3f5;
+      --muted: #9aa2ad;
+      --line: rgba(241, 243, 245, 0.1);
+      --accent: #4ec496;
+      --accent-soft: rgba(78, 196, 150, 0.16);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100dvh; overflow-x: hidden;
+  }
+  body { padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  .hero {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 26px; letter-spacing: -0.01em; margin: 0;
+  }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .count-pill {
+    font-size: 12.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+
+  .controls {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 14px; min-width: 0;
+  }
+  .search-row { display: flex; gap: 8px; }
+  .search-input {
+    flex: 1; min-width: 0;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 14px; padding: 10px 14px; font: inherit; font-size: 14px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .chips {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  .grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px;
+  }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 980px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .app-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+    min-width: 0;
+  }
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .card-icon-wrap {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+  }
+  .card-emoji {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--soft); display: grid; place-items: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .card-title-box { min-width: 0; }
+  .card-title {
+    font-size: 15.5px; font-weight: 700; line-height: 1.25;
+    margin: 0; word-break: keep-all;
+  }
+  .card-num { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .cat-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .card-desc {
+    font-size: 13px; line-height: 1.48; color: var(--muted);
+    margin: 0; flex: 1;
+  }
+  .card-meta {
+    font-size: 11.5px; color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 8px; border-top: 1px solid var(--line);
+  }
+  .date-txt { font-size: 11.5px; color: var(--muted); }
+  .open-btn {
+    text-decoration: none;
+    background: var(--accent); color: #fff;
+    font-size: 12.5px; font-weight: 700;
+    padding: 7px 13px; border-radius: 10px;
+    white-space: nowrap;
+  }
+  .open-btn.sub {
+    background: var(--soft); color: var(--ink);
+  }
+  .empty {
+    grid-column: 1 / -1; text-align: center; padding: 40px 16px;
+    color: var(--muted); font-size: 14px;
+  }
+  .foot-note {
+    margin-top: 22px; text-align: center;
+    font-size: 11.5px; color: var(--muted); line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1 class="hero-title">🧩 행복천 앱 대시보드</h1>
+      <div class="hero-sub">내가 만든 웹앱 10개를 분류별로 한눈에 모아 뒀어요</div>
+    </div>
+    <span class="count-pill" id="totalCount">총 10개</span>
+  </header>
+
+  <div class="controls">
+    <div class="search-row">
+      <input id="searchInput" class="search-input" type="search" placeholder="앱 이름이나 용도로 검색..." autocomplete="off">
+    </div>
+    <div class="chips" id="catChips"></div>
+  </div>
+
+  <main class="grid" id="cardsGrid"></main>
+
+  <p class="foot-note">
+    앱을 누르면 새 창에서 열려요 · 2026-12-18 기준<br>
+    ‘2027 나만의 달력’ 피클 미니앱은 피클 앱 안에서 열 수 있어요
+  </p>
+</div>
+
+<script>
+const DEFAULT_APPS = [
+  {
+    id: "app-01", num: "01", emoji: "📋", category: "블로그·체험단",
+    title: "블로그 체험단 관리",
+    desc: "신청한 매장부터 방문 완료까지 체험단 매장·마감일을 한곳에서 관리하는 CRM",
+    url: "https://blogmanager-psi.vercel.app",
+    date: "2026-12-13"
+  },
+  {
+    id: "app-09", num: "09", emoji: "✍️", category: "블로그·체험단",
+    title: "블로그 서식 정리기",
+    desc: "네이버 블로그 초안을 붙여 넣으면 문장 빈 줄·해시태그 정리를 한 번에 해 주는 도구",
+    url: "https://happycheon.github.io/naver-blog-formatter/",
+    date: "2026-12-16"
+  },
+  {
+    id: "app-03", num: "03", emoji: "💡", category: "블로그·체험단",
+    title: "AI-Studio 네이버 블로그 아이디어 메이트",
+    desc: "키워드만 넣으면 네이버 블로그 제목 5개와 글 구성을 AI로 설계해 주는 앱",
+    url: "https://ai-studio2-ruddy.vercel.app",
+    date: "2026-12-13"
+  },
+  {
+    id: "app-10", num: "10", emoji: "🗓️", category: "일정·달력",
+    title: "2027 만능 달력 (웹앱)",
+    desc: "닉네임만으로 여는 2027년 사진 달력 · 공휴일·메모·AI 배경 12장 · 피클 앱의 ‘2027 나만의 달력’ 미니앱과 같은 달력이에요",
+    url: "https://cal-2027.web.app",
+    date: "2026-12-17"
+  },
+  {
+    id: "app-02", num: "02", emoji: "🗣️", category: "언어·학습",
+    title: "한국어를 5개 언어로",
+    desc: "한국어를 영어·일본어·중국어·프랑스어·인도네시아어로 번역하고 한글 발음·음성 듣기",
+    url: "https://cbsk1126.github.io/tr/",
+    date: "2026-12-13"
+  },
+  {
+    id: "app-04", num: "04", emoji: "🏗️", category: "매장·홍보",
+    title: "오픈노트 · 매장 공사 체크리스트",
+    desc: "삼겹살집 오픈 준비 및 매장 공사 항목을 빠짐없이 체크하는 관리 앱",
+    url: "https://mgmsbychecklist.vercel.app",
+    date: "2026-12-13"
+  },
+  {
+    id: "app-05", num: "05", emoji: "🥓", category: "매장·홍보",
+    title: "솥뚜껑 삼겹살 (전화·메뉴판)",
+    desc: "청주 솥뚜껑 삼겹살 홍보 페이지 · 바로 전화하기와 메뉴판 안내",
+    url: "https://greenfood-iota.vercel.app",
+    date: "2026-12-13"
+  },
+  {
+    id: "app-06", num: "06", emoji: "📅", category: "매장·홍보",
+    title: "솥뚜껑 삼겹살 (온라인 예약)",
+    desc: "청주 솥뚜껑 삼겹살 홍보 페이지 · 온라인 예약하기와 메뉴 살펴보기",
+    url: "https://goodfood-beta.vercel.app",
+    date: "2026-12-13"
+  },
+  {
+    id: "app-08", num: "08", emoji: "🧳", category: "여행·게임",
+    title: "m. 머물다 (여행지·주변 숙소)",
+    desc: "여행지 둘러보기 및 주변 숙소 예약 안내 페이지",
+    url: "https://travel-plum-zeta.vercel.app",
+    date: "2026-12-14"
+  },
+  {
+    id: "app-07", num: "07", emoji: "⚫", category: "여행·게임",
+    title: "컴퓨터 오목 대결",
+    desc: "가볍게 한 판 즐기는 사람 vs 컴퓨터 오목 게임",
+    url: "https://omok-com-two.vercel.app",
+    date: "2026-12-13"
+  }
+];
+
+const CATEGORIES = ["전체", "블로그·체험단", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
+let activeCat = "전체";
+let query = "";
+
+function renderChips() {
+  const wrap = document.getElementById("catChips");
+  wrap.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const count = cat === "전체" ? DEFAULT_APPS.length : DEFAULT_APPS.filter(a => a.category === cat).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (cat === activeCat ? " active" : "");
+    btn.textContent = `${cat} (${count})`;
+    btn.addEventListener("click", () => {
+      activeCat = cat;
+      renderChips();
+      renderCards();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderCards() {
+  const grid = document.getElementById("cardsGrid");
+  const q = query.trim().toLowerCase();
+  const list = DEFAULT_APPS.filter(a => {
+    const okCat = activeCat === "전체" || a.category === activeCat;
+    const okQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+
+  document.getElementById("totalCount").textContent = `표시 ${list.length} / 전체 ${DEFAULT_APPS.length}개`;
+  grid.innerHTML = "";
+
+  if (!list.length) {
+    const emp = document.createElement("div");
+    emp.className = "empty";
+    emp.textContent = "조건에 맞는 앱이 없어요.";
+    grid.appendChild(emp);
+    return;
+  }
+
+  list.forEach(app => {
+    const card = document.createElement("article");
+    card.className = "app-card";
+    const cleanUrl = app.url.replace(/^https?:\/\//, "");
+    const isPickle = app.url.startsWith("pickle://");
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-icon-wrap">
+          <div class="card-emoji">${app.emoji}</div>
+          <div class="card-title-box">
+            <div class="card-num">#${app.num}</div>
+            <h2 class="card-title"></h2>
+          </div>
+        </div>
+        <span class="cat-badge"></span>
+      </div>
+      <p class="card-desc"></p>
+      <div class="card-meta"></div>
+      <div class="card-foot">
+        <span class="date-txt">등록 ${app.date}</span>
+        <a class="open-btn${isPickle ? " sub" : ""}" href="${app.url}" target="_blank" rel="noopener noreferrer">${isPickle ? "피클에서 열기" : "열어보기 ↗"}</a>
+      </div>
+    `;
+    card.querySelector(".card-title").textContent = app.title;
+    card.querySelector(".cat-badge").textContent = app.category;
+    card.querySelector(".card-desc").textContent = app.desc;
+    card.querySelector(".card-meta").textContent = isPickle ? "피클 미니앱" : cleanUrl;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  query = e.target.value;
+  renderCards();
+});
+
+renderChips();
+renderCards();
+</script>
+</body>
+</html>
