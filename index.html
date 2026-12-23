@@ -154,14 +154,46 @@
     display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0;
   }
   .maker-badge {
+    font-family: inherit;
     font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
     background: var(--soft); color: var(--muted);
-    white-space: nowrap;
+    white-space: nowrap; cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .maker-badge:hover, .maker-badge:focus-visible {
+    border-color: var(--accent); color: var(--accent); outline: none;
   }
   .maker-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .maker-label {
     flex-shrink: 0; font-size: 11.5px; font-weight: 700; color: var(--muted);
   }
+  .edit-hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .maker-editor {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    background: var(--soft); border-radius: 12px; padding: 8px;
+  }
+  .maker-editor-label {
+    flex-basis: 100%; font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
+  .maker-input {
+    flex: 1 1 120px; min-width: 0;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 13px; outline: none;
+  }
+  .maker-input:focus { border-color: var(--accent); }
+  .maker-btn {
+    font: inherit; font-size: 12px; font-weight: 700;
+    border-radius: 9px; padding: 7px 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    white-space: nowrap;
+  }
+  .maker-btn.save { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .maker-btn.reset {
+    background: transparent; color: var(--muted); font-weight: 600;
+    font-size: 11px; padding: 6px 6px; border-color: transparent; text-decoration: underline;
+  }
+  .maker-btn.reset[disabled] { opacity: 0.4; cursor: default; }
+  .maker-hint { flex-basis: 100%; font-size: 11px; color: var(--muted); }
   .empty {
     grid-column: 1 / -1; text-align: center; padding: 40px 16px;
     color: var(--muted); font-size: 14px;
@@ -191,6 +223,7 @@
       <span class="maker-label">만든 사람</span>
       <div class="chips" id="makerChips"></div>
     </div>
+    <div class="edit-hint">✏️ 배지를 눌러 만든 사람을 직접 적을 수 있어요 (이 기기 브라우저에 저장)</div>
   </div>
 
   <main class="grid" id="cardsGrid"></main>
@@ -303,11 +336,56 @@ const DEFAULT_APPS = [
 
 const CATEGORIES = ["전체", "블로그·체험단", "콘텐츠·영상", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
 const UNKNOWN_MAKER = "제작자 미확인";
-const makerOf = app => app.maker || null;
-const makerLabel = app => app.maker ? `${app.maker} 제작` : UNKNOWN_MAKER;
+const OVERRIDE_KEY = "dashboard-maker-override";
+let makerOverrides = loadMakerOverrides();
+let editingId = null;
+
+function loadMakerOverrides() {
+  try {
+    const raw = localStorage.getItem(OVERRIDE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const clean = {};
+    Object.keys(parsed).forEach(k => { if (typeof parsed[k] === "string") clean[k] = parsed[k]; });
+    return clean;
+  } catch (e) { return {}; }
+}
+function saveMakerOverrides() {
+  try { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(makerOverrides)); } catch (e) {}
+}
+const hasOverride = app => Object.prototype.hasOwnProperty.call(makerOverrides, app.id);
+const makerOf = app => {
+  if (hasOverride(app)) {
+    const v = String(makerOverrides[app.id] ?? "").trim();
+    return v || null;
+  }
+  return app.maker || null;
+};
+const makerLabel = app => makerOf(app) ? `${makerOf(app)} 제작` : UNKNOWN_MAKER;
 let activeCat = "전체";
 let activeMaker = "전체";
 let query = "";
+
+function ensureActiveMakerExists() {
+  if (activeMaker === "전체") return;
+  if (!DEFAULT_APPS.some(a => makerKey(a) === activeMaker)) activeMaker = "전체";
+}
+function commitMakerEdit(appId, value) {
+  makerOverrides[appId] = value;
+  saveMakerOverrides();
+  editingId = null;
+  ensureActiveMakerExists();
+  renderMakerChips();
+  renderCards();
+}
+function resetMaker(appId) {
+  delete makerOverrides[appId];
+  saveMakerOverrides();
+  editingId = null;
+  ensureActiveMakerExists();
+  renderMakerChips();
+  renderCards();
+}
 
 function makerKey(app) { return makerOf(app) || UNKNOWN_MAKER; }
 
@@ -322,6 +400,7 @@ function renderChips() {
     btn.textContent = `${cat} (${count})`;
     btn.addEventListener("click", () => {
       activeCat = cat;
+      editingId = null;
       renderChips();
       renderCards();
     });
@@ -345,6 +424,7 @@ function renderMakerChips() {
     btn.textContent = `${k} (${count})`;
     btn.addEventListener("click", () => {
       activeMaker = k;
+      editingId = null;
       renderMakerChips();
       renderCards();
     });
@@ -358,7 +438,7 @@ function renderCards() {
   const list = DEFAULT_APPS.filter(a => {
     const okCat = activeCat === "전체" || a.category === activeCat;
     const okMaker = activeMaker === "전체" || makerKey(a) === activeMaker;
-    const makerText = (a.maker ? `${a.maker} 제작` : UNKNOWN_MAKER).toLowerCase();
+    const makerText = makerLabel(a).toLowerCase();
     const okQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.category.toLowerCase().includes(q) || makerText.includes(q);
     return okCat && okMaker && okQ;
   });
@@ -390,7 +470,7 @@ function renderCards() {
         </div>
         <div class="card-badges">
           <span class="cat-badge"></span>
-          <span class="maker-badge"></span>
+          <button type="button" class="maker-badge"></button>
         </div>
       </div>
       <p class="card-desc"></p>
@@ -402,15 +482,52 @@ function renderCards() {
     `;
     card.querySelector(".card-title").textContent = app.title;
     card.querySelector(".cat-badge").textContent = app.category;
-    card.querySelector(".maker-badge").textContent = makerLabel(app);
+    const badge = card.querySelector(".maker-badge");
+    badge.textContent = `${makerLabel(app)} ✏`;
+    badge.title = "눌러서 만든 사람을 직접 적을 수 있어요";
+    badge.setAttribute("aria-label", `${app.title} 만든 사람 직접 적기 (지금: ${makerLabel(app)})`);
+    badge.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      editingId = editingId === app.id ? null : app.id;
+      renderCards();
+    });
     card.querySelector(".card-desc").textContent = app.desc;
     card.querySelector(".card-meta").textContent = isPickle ? "피클 미니앱" : cleanUrl;
+
+    if (editingId === app.id) {
+      const editor = document.createElement("div");
+      editor.className = "maker-editor";
+      editor.innerHTML = `
+        <label class="maker-editor-label" for="maker-input-${app.id}">만든 사람 직접 적기</label>
+        <input id="maker-input-${app.id}" class="maker-input" type="text" maxlength="24" placeholder="예: 클로드, 코덱스, 뮤즈, 사람" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="maker-btn save">저장</button>
+        <button type="button" class="maker-btn cancel">취소</button>
+        <button type="button" class="maker-btn reset"${hasOverride(app) ? "" : " disabled"}>기본값으로</button>
+        <div class="maker-hint">비워 두고 저장하면 ‘제작자 미확인’으로 바뀌어요</div>
+      `;
+      const input = editor.querySelector(".maker-input");
+      input.value = hasOverride(app) ? String(makerOverrides[app.id] ?? "") : (app.maker || "");
+      ["click", "mousedown", "touchstart", "keydown"].forEach(evt => editor.addEventListener(evt, e => e.stopPropagation()));
+      const doSave = () => commitMakerEdit(app.id, input.value.trim());
+      editor.querySelector(".save").addEventListener("click", doSave);
+      editor.querySelector(".cancel").addEventListener("click", () => { editingId = null; renderCards(); });
+      editor.querySelector(".reset").addEventListener("click", () => resetMaker(app.id));
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); doSave(); }
+        else if (e.key === "Escape") { e.preventDefault(); editingId = null; renderCards(); }
+      });
+      card.insertBefore(editor, card.querySelector(".card-desc"));
+      requestAnimationFrame(() => { input.focus(); input.select(); });
+    }
+
     grid.appendChild(card);
   });
 }
 
 document.getElementById("searchInput").addEventListener("input", (e) => {
   query = e.target.value;
+  editingId = null;
   renderCards();
 });
 
