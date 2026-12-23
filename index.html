@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>행복천 앱 대시보드</title>
-<meta name="description" content="행복천님이 직접 만든 웹앱 10개를 분류별로 한눈에 모아 둔 대시보드">
+<meta name="description" content="행복천님이 직접 만든 웹앱 12개를 분류·만든 사람별로 한눈에 모아 둔 대시보드">
 <meta property="og:title" content="🧩 행복천 앱 대시보드">
-<meta property="og:description" content="내가 만든 웹앱 10개를 분류별로 한눈에 모아 뒀어요">
+<meta property="og:description" content="내가 만든 웹앱 12개를 분류별로 한눈에 모아 뒀어요">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,6 +150,18 @@
   .open-btn.sub {
     background: var(--soft); color: var(--ink);
   }
+  .card-badges {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0;
+  }
+  .maker-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+    background: var(--soft); color: var(--muted);
+    white-space: nowrap;
+  }
+  .maker-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .maker-label {
+    flex-shrink: 0; font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
   .empty {
     grid-column: 1 / -1; text-align: center; padding: 40px 16px;
     color: var(--muted); font-size: 14px;
@@ -165,9 +177,9 @@
   <header class="hero">
     <div>
       <h1 class="hero-title">🧩 행복천 앱 대시보드</h1>
-      <div class="hero-sub">내가 만든 웹앱 10개를 분류별로 한눈에 모아 뒀어요</div>
+      <div class="hero-sub">내가 만든 웹앱 12개를 분류별로 한눈에 모아 뒀어요</div>
     </div>
-    <span class="count-pill" id="totalCount">총 10개</span>
+    <span class="count-pill" id="totalCount">총 12개</span>
   </header>
 
   <div class="controls">
@@ -175,12 +187,16 @@
       <input id="searchInput" class="search-input" type="search" placeholder="앱 이름이나 용도로 검색..." autocomplete="off">
     </div>
     <div class="chips" id="catChips"></div>
+    <div class="maker-row">
+      <span class="maker-label">만든 사람</span>
+      <div class="chips" id="makerChips"></div>
+    </div>
   </div>
 
   <main class="grid" id="cardsGrid"></main>
 
   <p class="foot-note">
-    앱을 누르면 새 창에서 열려요 · 2026-12-18 기준<br>
+    앱을 누르면 새 창에서 열려요 · 2026-12-24 기준<br>
     ‘2027 나만의 달력’ 피클 미니앱은 피클 앱 안에서 열 수 있어요
   </p>
 </div>
@@ -192,76 +208,108 @@ const DEFAULT_APPS = [
     title: "블로그 체험단 관리",
     desc: "신청한 매장부터 방문 완료까지 체험단 매장·마감일을 한곳에서 관리하는 CRM",
     url: "https://blogmanager-psi.vercel.app",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: null
   },
   {
     id: "app-09", num: "09", emoji: "✍️", category: "블로그·체험단",
     title: "블로그 서식 정리기",
     desc: "네이버 블로그 초안을 붙여 넣으면 문장 빈 줄·해시태그 정리를 한 번에 해 주는 도구",
     url: "https://happycheon.github.io/naver-blog-formatter/",
-    date: "2026-12-16"
+    date: "2026-12-16",
+    maker: "클로드"
   },
   {
     id: "app-03", num: "03", emoji: "💡", category: "블로그·체험단",
     title: "AI-Studio 네이버 블로그 아이디어 메이트",
     desc: "키워드만 넣으면 네이버 블로그 제목 5개와 글 구성을 AI로 설계해 주는 앱",
     url: "https://ai-studio2-ruddy.vercel.app",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: null
   },
   {
     id: "app-10", num: "10", emoji: "🗓️", category: "일정·달력",
     title: "2027 만능 달력 (웹앱)",
     desc: "닉네임만으로 여는 2027년 사진 달력 · 공휴일·메모·AI 배경 12장 · 피클 앱의 ‘2027 나만의 달력’ 미니앱과 같은 달력이에요",
     url: "https://cal-2027.web.app",
-    date: "2026-12-17"
+    date: "2026-12-17",
+    maker: null
   },
   {
     id: "app-02", num: "02", emoji: "🗣️", category: "언어·학습",
     title: "한국어를 5개 언어로",
     desc: "한국어를 영어·일본어·중국어·프랑스어·인도네시아어로 번역하고 한글 발음·음성 듣기",
     url: "https://cbsk1126.github.io/tr/",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: "코덱스"
   },
   {
     id: "app-04", num: "04", emoji: "🏗️", category: "매장·홍보",
     title: "오픈노트 · 매장 공사 체크리스트",
     desc: "삼겹살집 오픈 준비 및 매장 공사 항목을 빠짐없이 체크하는 관리 앱",
     url: "https://mgmsbychecklist.vercel.app",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: null
   },
   {
     id: "app-05", num: "05", emoji: "🥓", category: "매장·홍보",
     title: "솥뚜껑 삼겹살 (전화·메뉴판)",
     desc: "청주 솥뚜껑 삼겹살 홍보 페이지 · 바로 전화하기와 메뉴판 안내",
     url: "https://greenfood-iota.vercel.app",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: null
   },
   {
     id: "app-06", num: "06", emoji: "📅", category: "매장·홍보",
     title: "솥뚜껑 삼겹살 (온라인 예약)",
     desc: "청주 솥뚜껑 삼겹살 홍보 페이지 · 온라인 예약하기와 메뉴 살펴보기",
     url: "https://goodfood-beta.vercel.app",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: null
   },
   {
     id: "app-08", num: "08", emoji: "🧳", category: "여행·게임",
     title: "m. 머물다 (여행지·주변 숙소)",
     desc: "여행지 둘러보기 및 주변 숙소 예약 안내 페이지",
     url: "https://travel-plum-zeta.vercel.app",
-    date: "2026-12-14"
+    date: "2026-12-14",
+    maker: null
   },
   {
     id: "app-07", num: "07", emoji: "⚫", category: "여행·게임",
     title: "컴퓨터 오목 대결",
     desc: "가볍게 한 판 즐기는 사람 vs 컴퓨터 오목 게임",
     url: "https://omok-com-two.vercel.app",
-    date: "2026-12-13"
+    date: "2026-12-13",
+    maker: null
+  },
+  {
+    id: "app-12", num: "12", emoji: "📱", category: "콘텐츠·영상",
+    title: "릴스 게시 기록",
+    desc: "네이버 쇼핑 커넥트 릴스를 올린 날짜·제목·제품·카테고리·링크·내용을 기록하는 앱",
+    url: "https://bosikcheon.github.io/reels-record/",
+    date: "2026-12-19",
+    maker: "다른 에이전트"
+  },
+  {
+    id: "app-13", num: "13", emoji: "🎬", category: "콘텐츠·영상",
+    title: "영상 편집 공간",
+    desc: "9:16 세로 영상(토킹헤드·브이로그·나레이션)의 제목·자막·컷을 편집하는 공간",
+    url: "https://cccbbbsss1126.github.io/webapps/video-editor/",
+    date: "2026-12-23",
+    maker: "뮤즈"
   }
 ];
 
-const CATEGORIES = ["전체", "블로그·체험단", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
+const CATEGORIES = ["전체", "블로그·체험단", "콘텐츠·영상", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
+const UNKNOWN_MAKER = "제작자 미확인";
+const makerOf = app => app.maker || null;
+const makerLabel = app => app.maker ? `${app.maker} 제작` : UNKNOWN_MAKER;
 let activeCat = "전체";
+let activeMaker = "전체";
 let query = "";
+
+function makerKey(app) { return makerOf(app) || UNKNOWN_MAKER; }
 
 function renderChips() {
   const wrap = document.getElementById("catChips");
@@ -281,13 +329,38 @@ function renderChips() {
   });
 }
 
+function renderMakerChips() {
+  const wrap = document.getElementById("makerChips");
+  wrap.innerHTML = "";
+  const keys = ["전체"];
+  DEFAULT_APPS.forEach(a => {
+    const k = makerKey(a);
+    if (!keys.includes(k)) keys.push(k);
+  });
+  keys.forEach(k => {
+    const count = k === "전체" ? DEFAULT_APPS.length : DEFAULT_APPS.filter(a => makerKey(a) === k).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (k === activeMaker ? " active" : "");
+    btn.textContent = `${k} (${count})`;
+    btn.addEventListener("click", () => {
+      activeMaker = k;
+      renderMakerChips();
+      renderCards();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
 function renderCards() {
   const grid = document.getElementById("cardsGrid");
   const q = query.trim().toLowerCase();
   const list = DEFAULT_APPS.filter(a => {
     const okCat = activeCat === "전체" || a.category === activeCat;
-    const okQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
-    return okCat && okQ;
+    const okMaker = activeMaker === "전체" || makerKey(a) === activeMaker;
+    const makerText = (a.maker ? `${a.maker} 제작` : UNKNOWN_MAKER).toLowerCase();
+    const okQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.category.toLowerCase().includes(q) || makerText.includes(q);
+    return okCat && okMaker && okQ;
   });
 
   document.getElementById("totalCount").textContent = `표시 ${list.length} / 전체 ${DEFAULT_APPS.length}개`;
@@ -315,7 +388,10 @@ function renderCards() {
             <h2 class="card-title"></h2>
           </div>
         </div>
-        <span class="cat-badge"></span>
+        <div class="card-badges">
+          <span class="cat-badge"></span>
+          <span class="maker-badge"></span>
+        </div>
       </div>
       <p class="card-desc"></p>
       <div class="card-meta"></div>
@@ -326,6 +402,7 @@ function renderCards() {
     `;
     card.querySelector(".card-title").textContent = app.title;
     card.querySelector(".cat-badge").textContent = app.category;
+    card.querySelector(".maker-badge").textContent = makerLabel(app);
     card.querySelector(".card-desc").textContent = app.desc;
     card.querySelector(".card-meta").textContent = isPickle ? "피클 미니앱" : cleanUrl;
     grid.appendChild(card);
@@ -338,6 +415,7 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
 });
 
 renderChips();
+renderMakerChips();
 renderCards();
 </script>
 </body>
