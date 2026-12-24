@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>행복천 앱 대시보드</title>
-<meta name="description" content="행복천님이 직접 만든 웹앱 12개를 분류·만든 사람별로 한눈에 모아 둔 대시보드">
+<meta name="description" content="행복천님이 만든 웹앱을 분류·만든 사람별로 한눈에 모아 둔 대시보드">
 <meta property="og:title" content="🧩 행복천 앱 대시보드">
-<meta property="og:description" content="내가 만든 웹앱 12개를 분류별로 한눈에 모아 뒀어요">
+<meta property="og:description" content="내가 만든 웹앱을 분류별로 한눈에 모아 뒀어요">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,10 +19,14 @@
     --card: #ffffff;
     --soft: #ebedf0;
     --ink: #1b1d21;
-    --muted: #646b75;
-    --line: rgba(27, 29, 33, 0.09);
+    --muted: #5b626d;
+    --line: rgba(27, 29, 33, 0.12);
     --accent: #1d6f52;
     --accent-soft: rgba(29, 111, 82, 0.11);
+    --danger: #b42318;
+    --danger-soft: rgba(180, 35, 24, 0.09);
+    --warn: #8a5a00;
+    --warn-soft: rgba(180, 120, 0, 0.14);
     --shadow: 0 8px 24px rgba(20, 24, 31, 0.06);
   }
   @media (prefers-color-scheme: dark) {
@@ -31,10 +35,14 @@
       --card: #1b1e23;
       --soft: #252930;
       --ink: #f1f3f5;
-      --muted: #9aa2ad;
-      --line: rgba(241, 243, 245, 0.1);
+      --muted: #b3bac4;
+      --line: rgba(241, 243, 245, 0.14);
       --accent: #4ec496;
       --accent-soft: rgba(78, 196, 150, 0.16);
+      --danger: #ff8a7a;
+      --danger-soft: rgba(255, 138, 122, 0.14);
+      --warn: #ffd27a;
+      --warn-soft: rgba(255, 210, 122, 0.14);
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
   }
@@ -45,8 +53,9 @@
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100dvh; overflow-x: hidden;
   }
-  body { padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); }
+  body { padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); font-size: 16px; }
   .wrap { max-width: 1120px; margin: 0 auto; }
+  button { font-family: inherit; }
 
   .hero {
     display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px;
@@ -54,14 +63,41 @@
   }
   .hero-title {
     font-family: 'Do Hyeon', 'Pretendard', sans-serif;
-    font-size: 26px; letter-spacing: -0.01em; margin: 0;
+    font-size: 30px; letter-spacing: -0.01em; margin: 0;
   }
-  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .hero-sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .status-row { margin-top: 7px; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 0; cursor: pointer;
+    font-size: 13px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--warn-soft); color: var(--warn);
+  }
+  .status-badge.ok { background: var(--accent-soft); color: var(--accent); }
+  .status-badge.wait { background: var(--soft); color: var(--muted); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .count-pill {
-    font-size: 12.5px; font-weight: 700;
+    font-size: 14px; font-weight: 700;
     padding: 6px 12px; border-radius: 999px;
     background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap;
   }
+  .auth-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+  .auth-btn, .add-btn, .ghost-btn, .primary-btn, .mini-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 15px; font-weight: 700;
+    min-height: 44px; padding: 9px 14px; border-radius: 12px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .auth-btn:hover, .mini-btn:hover, .ghost-btn:hover { border-color: var(--accent); }
+  .add-btn, .primary-btn {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .auth-btn.ghost { background: var(--soft); }
+  .user-email { font-size: 13.5px; color: var(--muted); font-weight: 600; word-break: break-all; }
 
   .controls {
     display: flex; flex-direction: column; gap: 10px;
@@ -71,7 +107,8 @@
   .search-input {
     flex: 1; min-width: 0;
     border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    border-radius: 14px; padding: 10px 14px; font: inherit; font-size: 14px; outline: none;
+    border-radius: 14px; padding: 12px 16px; font: inherit; font-size: 16px; outline: none;
+    min-height: 48px;
   }
   .search-input:focus { border-color: var(--accent); }
 
@@ -82,8 +119,8 @@
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     flex-shrink: 0; border: 1px solid var(--line); background: var(--card); color: var(--muted);
-    font: inherit; font-size: 12.5px; font-weight: 600;
-    padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 700;
+    padding: 9px 14px; border-radius: 999px; cursor: pointer; min-height: 40px;
   }
   .chip.active {
     background: var(--accent); color: #fff; border-color: var(--accent);
@@ -111,64 +148,114 @@
     display: flex; align-items: center; gap: 10px; min-width: 0;
   }
   .card-emoji {
-    width: 40px; height: 40px; border-radius: 12px;
+    width: 44px; height: 44px; border-radius: 12px;
     background: var(--soft); display: grid; place-items: center;
-    font-size: 20px; flex-shrink: 0;
+    font-size: 22px; flex-shrink: 0;
   }
   .card-title-box { min-width: 0; }
   .card-title {
-    font-size: 15.5px; font-weight: 700; line-height: 1.25;
+    font-size: 17.5px; font-weight: 800; line-height: 1.28;
     margin: 0; word-break: keep-all;
   }
-  .card-num { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .card-num { font-size: 12.5px; color: var(--muted); font-weight: 700; }
   .cat-badge {
-    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 8px;
     background: var(--accent-soft); color: var(--accent);
     white-space: nowrap; flex-shrink: 0;
   }
   .card-desc {
-    font-size: 13px; line-height: 1.48; color: var(--muted);
+    font-size: 14.5px; line-height: 1.5; color: var(--muted);
     margin: 0; flex: 1;
   }
   .card-meta {
-    font-size: 11.5px; color: var(--muted);
-    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px; color: var(--muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .card-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding-top: 8px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding-top: 9px; border-top: 1px solid var(--line);
   }
-  .date-txt { font-size: 11.5px; color: var(--muted); }
+  .date-txt { font-size: 12.5px; color: var(--muted); }
+  .card-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .open-btn {
     text-decoration: none;
     background: var(--accent); color: #fff;
-    font-size: 12.5px; font-weight: 700;
-    padding: 7px 13px; border-radius: 10px;
-    white-space: nowrap;
+    font-size: 14px; font-weight: 800;
+    padding: 10px 14px; border-radius: 10px;
+    white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
   }
-  .open-btn.sub {
-    background: var(--soft); color: var(--ink);
-  }
+  .open-btn.disabled { background: var(--soft); color: var(--muted); pointer-events: none; }
+  .mini-btn { min-height: 40px; padding: 7px 11px; font-size: 13.5px; background: var(--soft); }
+  .mini-btn.danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
   .card-badges {
     display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0;
   }
   .maker-badge {
-    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 8px;
     background: var(--soft); color: var(--muted);
     white-space: nowrap;
   }
   .maker-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .maker-label {
-    flex-shrink: 0; font-size: 11.5px; font-weight: 700; color: var(--muted);
+    flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--muted);
   }
   .empty {
     grid-column: 1 / -1; text-align: center; padding: 40px 16px;
-    color: var(--muted); font-size: 14px;
+    color: var(--muted); font-size: 15px;
   }
   .foot-note {
     margin-top: 22px; text-align: center;
-    font-size: 11.5px; color: var(--muted); line-height: 1.6;
+    font-size: 12.5px; color: var(--muted); line-height: 1.6;
+  }
+
+  /* 모달 */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(10, 12, 16, 0.55);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 16px; overflow-y: auto;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    width: 100%; max-width: 560px; margin: 24px auto 40px;
+    background: var(--card); color: var(--ink);
+    border-radius: 20px; padding: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .modal-head h2 { margin: 0; font-size: 21px; }
+  .modal-close {
+    border: 0; background: var(--soft); color: var(--ink);
+    width: 44px; height: 44px; border-radius: 12px; font-size: 18px; cursor: pointer;
+  }
+  .modal-note { margin: 0 0 12px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); min-width: 0; }
+  .field.wide, .form-error.wide, .form-actions.wide { grid-column: 1 / -1; }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 16px; font-weight: 500; color: var(--ink);
+    border: 1px solid var(--line); background: var(--bg);
+    border-radius: 12px; padding: 11px 12px; outline: none; min-height: 48px; width: 100%;
+  }
+  .field textarea { min-height: 84px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .field[hidden] { display: none; }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quick-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 999px; cursor: pointer; min-height: 40px;
+  }
+  .quick-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .form-error {
+    margin: 0; padding: 10px 12px; border-radius: 10px;
+    background: var(--danger-soft); color: var(--danger); font-size: 14px; font-weight: 600;
+  }
+  .form-error[hidden] { display: none; }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .form-actions button { min-width: 96px; }
+  @media (max-width: 480px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-actions button { flex: 1; }
   }
 </style>
 </head>
@@ -177,9 +264,22 @@
   <header class="hero">
     <div>
       <h1 class="hero-title">🧩 행복천 앱 대시보드</h1>
-      <div class="hero-sub">내가 만든 웹앱 12개를 분류별로 한눈에 모아 뒀어요</div>
+      <div class="hero-sub">내가 만든 웹앱을 분류별로 한눈에 모아 뒀어요</div>
+      <div class="status-row">
+        <button type="button" class="status-badge wait" id="dbStatus" title="눌러서 다시 연결">
+          <span class="status-dot"></span><span id="dbStatusText">DB 연결 확인 중…</span>
+        </button>
+      </div>
     </div>
-    <span class="count-pill" id="totalCount">총 12개</span>
+    <div class="hero-side">
+      <span class="count-pill" id="totalCount">총 0개</span>
+      <div class="auth-row" id="authRow">
+        <button type="button" class="auth-btn" id="loginOpenBtn">로그인</button>
+        <span class="user-email" id="userEmail" hidden></span>
+        <button type="button" class="add-btn" id="addAppBtn" hidden>+ 새 앱 추가</button>
+        <button type="button" class="auth-btn ghost" id="logoutBtn" hidden>로그아웃</button>
+      </div>
+    </div>
   </header>
 
   <div class="controls">
@@ -201,121 +301,255 @@
   </p>
 </div>
 
+<!-- 로그인 창 -->
+<div class="modal-backdrop" id="loginModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-head">
+      <h2 id="loginTitle">로그인</h2>
+      <button type="button" class="modal-close" data-close="loginModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-note">앱 추가·수정·삭제는 로그인 후에만 할 수 있어요.<br>보기는 로그인 없이 됩니다.</p>
+    <form id="loginForm" class="form-grid">
+      <label class="field wide">이메일
+        <input id="loginEmail" type="email" autocomplete="username" required placeholder="이메일 주소">
+      </label>
+      <label class="field wide">비밀번호
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="비밀번호">
+      </label>
+      <p class="form-error wide" id="loginError" hidden></p>
+      <div class="form-actions wide">
+        <button type="submit" class="primary-btn" id="loginSubmit">로그인</button>
+        <button type="button" class="ghost-btn" data-close="loginModal">닫기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 앱 추가/수정 창 -->
+<div class="modal-backdrop" id="appModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+    <div class="modal-head">
+      <h2 id="appModalTitle">새 앱 추가</h2>
+      <button type="button" class="modal-close" data-close="appModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="appForm" class="form-grid">
+      <input type="hidden" id="fId">
+      <label class="field">번호
+        <input id="fNum" type="text" inputmode="numeric" maxlength="6" placeholder="예: 14">
+      </label>
+      <label class="field">이모지
+        <input id="fEmoji" type="text" maxlength="8" placeholder="🧩">
+      </label>
+      <label class="field wide">제목 (필수)
+        <input id="fTitle" type="text" required maxlength="120" placeholder="앱 이름">
+      </label>
+      <label class="field wide">주소 (필수, http:// 또는 https://)
+        <input id="fUrl" type="url" required placeholder="https://...">
+      </label>
+      <label class="field wide">분류
+        <select id="fCategory"></select>
+      </label>
+      <label class="field wide" id="fCategoryCustomWrap" hidden>새 분류 이름
+        <input id="fCategoryCustom" type="text" maxlength="30" placeholder="예: 쇼핑·구매">
+      </label>
+      <div class="field wide">
+        <span>만든 사람</span>
+        <div class="quick-btns" id="makerQuick"></div>
+        <input id="fMaker" type="text" maxlength="40" placeholder="직접 입력 (비우면 제작자 미확인)">
+      </div>
+      <label class="field wide">설명
+        <textarea id="fDesc" rows="3" maxlength="500" placeholder="어떤 앱인지 짧게"></textarea>
+      </label>
+      <label class="field wide">등록일
+        <input id="fDate" type="date">
+      </label>
+      <p class="form-error wide" id="appError" hidden></p>
+      <div class="form-actions wide">
+        <button type="submit" class="primary-btn" id="appSubmit">저장</button>
+        <button type="button" class="ghost-btn" data-close="appModal">취소</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
+/* ---------- 기본 목록 (DB 연결 전에도 화면이 보이도록) ---------- */
 const DEFAULT_APPS = [
-  {
-    id: "app-01", num: "01", emoji: "📋", category: "블로그·체험단",
+  { id: "app-01", num: "01", emoji: "📋", category: "블로그·체험단",
     title: "블로그 체험단 관리",
     desc: "신청한 매장부터 방문 완료까지 체험단 매장·마감일을 한곳에서 관리하는 CRM",
-    url: "https://blogmanager-psi.vercel.app",
-    date: "2026-12-13",
-    maker: null
-  },
-  {
-    id: "app-09", num: "09", emoji: "✍️", category: "블로그·체험단",
+    url: "https://blogmanager-psi.vercel.app", date: "2026-12-13", maker: null },
+  { id: "app-09", num: "09", emoji: "✍️", category: "블로그·체험단",
     title: "블로그 서식 정리기",
     desc: "네이버 블로그 초안을 붙여 넣으면 문장 빈 줄·해시태그 정리를 한 번에 해 주는 도구",
-    url: "https://happycheon.github.io/naver-blog-formatter/",
-    date: "2026-12-16",
-    maker: "클로드"
-  },
-  {
-    id: "app-03", num: "03", emoji: "💡", category: "블로그·체험단",
+    url: "https://happycheon.github.io/naver-blog-formatter/", date: "2026-12-16", maker: "클로드" },
+  { id: "app-03", num: "03", emoji: "💡", category: "블로그·체험단",
     title: "AI-Studio 네이버 블로그 아이디어 메이트",
     desc: "키워드만 넣으면 네이버 블로그 제목 5개와 글 구성을 AI로 설계해 주는 앱",
-    url: "https://ai-studio2-ruddy.vercel.app",
-    date: "2026-12-13",
-    maker: null
-  },
-  {
-    id: "app-10", num: "10", emoji: "🗓️", category: "일정·달력",
+    url: "https://ai-studio2-ruddy.vercel.app", date: "2026-12-13", maker: null },
+  { id: "app-10", num: "10", emoji: "🗓️", category: "일정·달력",
     title: "2027 만능 달력 (웹앱)",
     desc: "닉네임만으로 여는 2027년 사진 달력 · 공휴일·메모·AI 배경 12장 · 피클 앱의 ‘2027 나만의 달력’ 미니앱과 같은 달력이에요",
-    url: "https://cal-2027.web.app",
-    date: "2026-12-17",
-    maker: null
-  },
-  {
-    id: "app-02", num: "02", emoji: "🗣️", category: "언어·학습",
+    url: "https://cal-2027.web.app", date: "2026-12-17", maker: null },
+  { id: "app-02", num: "02", emoji: "🗣️", category: "언어·학습",
     title: "한국어를 5개 언어로",
     desc: "한국어를 영어·일본어·중국어·프랑스어·인도네시아어로 번역하고 한글 발음·음성 듣기",
-    url: "https://cbsk1126.github.io/tr/",
-    date: "2026-12-13",
-    maker: "코덱스"
-  },
-  {
-    id: "app-04", num: "04", emoji: "🏗️", category: "매장·홍보",
+    url: "https://cbsk1126.github.io/tr/", date: "2026-12-13", maker: "코덱스" },
+  { id: "app-04", num: "04", emoji: "🏗️", category: "매장·홍보",
     title: "오픈노트 · 매장 공사 체크리스트",
     desc: "삼겹살집 오픈 준비 및 매장 공사 항목을 빠짐없이 체크하는 관리 앱",
-    url: "https://mgmsbychecklist.vercel.app",
-    date: "2026-12-13",
-    maker: null
-  },
-  {
-    id: "app-05", num: "05", emoji: "🥓", category: "매장·홍보",
+    url: "https://mgmsbychecklist.vercel.app", date: "2026-12-13", maker: null },
+  { id: "app-05", num: "05", emoji: "🥓", category: "매장·홍보",
     title: "솥뚜껑 삼겹살 (전화·메뉴판)",
     desc: "청주 솥뚜껑 삼겹살 홍보 페이지 · 바로 전화하기와 메뉴판 안내",
-    url: "https://greenfood-iota.vercel.app",
-    date: "2026-12-13",
-    maker: null
-  },
-  {
-    id: "app-06", num: "06", emoji: "📅", category: "매장·홍보",
+    url: "https://greenfood-iota.vercel.app", date: "2026-12-13", maker: null },
+  { id: "app-06", num: "06", emoji: "📅", category: "매장·홍보",
     title: "솥뚜껑 삼겹살 (온라인 예약)",
     desc: "청주 솥뚜껑 삼겹살 홍보 페이지 · 온라인 예약하기와 메뉴 살펴보기",
-    url: "https://goodfood-beta.vercel.app",
-    date: "2026-12-13",
-    maker: null
-  },
-  {
-    id: "app-08", num: "08", emoji: "🧳", category: "여행·게임",
+    url: "https://goodfood-beta.vercel.app", date: "2026-12-13", maker: null },
+  { id: "app-08", num: "08", emoji: "🧳", category: "여행·게임",
     title: "m. 머물다 (여행지·주변 숙소)",
     desc: "여행지 둘러보기 및 주변 숙소 예약 안내 페이지",
-    url: "https://travel-plum-zeta.vercel.app",
-    date: "2026-12-14",
-    maker: null
-  },
-  {
-    id: "app-07", num: "07", emoji: "⚫", category: "여행·게임",
+    url: "https://travel-plum-zeta.vercel.app", date: "2026-12-14", maker: null },
+  { id: "app-07", num: "07", emoji: "⚫", category: "여행·게임",
     title: "컴퓨터 오목 대결",
     desc: "가볍게 한 판 즐기는 사람 vs 컴퓨터 오목 게임",
-    url: "https://omok-com-two.vercel.app",
-    date: "2026-12-13",
-    maker: null
-  },
-  {
-    id: "app-12", num: "12", emoji: "📱", category: "콘텐츠·영상",
+    url: "https://omok-com-two.vercel.app", date: "2026-12-13", maker: null },
+  { id: "app-12", num: "12", emoji: "📱", category: "콘텐츠·영상",
     title: "릴스 게시 기록",
     desc: "네이버 쇼핑 커넥트 릴스를 올린 날짜·제목·제품·카테고리·링크·내용을 기록하는 앱",
-    url: "https://bosikcheon.github.io/reels-record/",
-    date: "2026-12-19",
-    maker: "다른 에이전트"
-  },
-  {
-    id: "app-13", num: "13", emoji: "🎬", category: "콘텐츠·영상",
+    url: "https://bosikcheon.github.io/reels-record/", date: "2026-12-19", maker: "다른 에이전트" },
+  { id: "app-13", num: "13", emoji: "🎬", category: "콘텐츠·영상",
     title: "영상 편집 공간",
     desc: "9:16 세로 영상(토킹헤드·브이로그·나레이션)의 제목·자막·컷을 편집하는 공간",
-    url: "https://cccbbbsss1126.github.io/webapps/video-editor/",
-    date: "2026-12-23",
-    maker: "뮤즈"
-  }
+    url: "https://cccbbbsss1126.github.io/webapps/video-editor/", date: "2026-12-23", maker: "뮤즈" }
 ];
 
-const CATEGORIES = ["전체", "블로그·체험단", "콘텐츠·영상", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
+const BASE_CATEGORIES = ["블로그·체험단", "콘텐츠·영상", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
+const MAKER_QUICK = ["클로드", "코덱스", "뮤즈", "사랑(피클)", "다른 에이전트", "미확인"];
 const UNKNOWN_MAKER = "제작자 미확인";
-const makerOf = app => app.maker || null;
-const makerLabel = app => app.maker ? `${app.maker} 제작` : UNKNOWN_MAKER;
+const TABLE = "dashboard_apps";
+const CUSTOM_CAT = "__custom__";
+
+/* ---------- 상태 ---------- */
+let apps = DEFAULT_APPS.slice();
 let activeCat = "전체";
 let activeMaker = "전체";
 let query = "";
+let db = null;
+let dbReady = false;
+let session = null;
 
-function makerKey(app) { return makerOf(app) || UNKNOWN_MAKER; }
+const $ = id => document.getElementById(id);
+const makerKey = app => app.maker || UNKNOWN_MAKER;
+const makerLabel = app => app.maker ? `${app.maker} 제작` : UNKNOWN_MAKER;
+
+/* ---------- Supabase 연결 ---------- */
+const config = window.DASHBOARD_CONFIG || {};
+if (config.SUPABASE_URL && config.SUPABASE_ANON_KEY && window.supabase) {
+  try {
+    db = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
+  } catch (e) { db = null; }
+}
+
+function fromRow(row) {
+  return {
+    id: row.id,
+    num: row.num || "",
+    emoji: row.emoji || "🧩",
+    category: row.category || "기타",
+    title: row.title || "",
+    desc: row.description || "",
+    url: row.url || "",
+    date: row.added_date || "",
+    maker: row.maker || null
+  };
+}
+function toRow(app) {
+  return {
+    num: app.num || "",
+    emoji: app.emoji || "🧩",
+    category: app.category || "기타",
+    title: app.title,
+    description: app.desc || "",
+    url: app.url,
+    added_date: app.date || new Date().toISOString().slice(0, 10),
+    maker: app.maker || null,
+    updated_at: new Date().toISOString()
+  };
+}
+
+function setStatus(kind, text) {
+  const badge = $("dbStatus");
+  badge.classList.remove("ok", "wait");
+  badge.classList.add(kind === "ok" ? "ok" : "wait");
+  $("dbStatusText").textContent = text;
+}
+
+async function loadApps() {
+  if (!db) {
+    dbReady = false;
+    apps = DEFAULT_APPS.slice();
+    setStatus("wait", "DB 연결 대기 중 · 기본 목록 표시");
+    renderAll();
+    return;
+  }
+  setStatus("wait", "DB 연결 확인 중…");
+  try {
+    const { data, error } = await db
+      .from(TABLE)
+      .select("*")
+      .order("added_date", { ascending: false })
+      .order("num", { ascending: false });
+    if (error) {
+      dbReady = false;
+      apps = DEFAULT_APPS.slice();
+      setStatus("wait", "DB 연결 대기 중 · 기본 목록 표시");
+      renderAll();
+      return;
+    }
+    dbReady = true;
+    apps = (data || []).map(fromRow);
+    setStatus("ok", "Supabase 실시간 동기화 중");
+    renderAll();
+  } catch (e) {
+    dbReady = false;
+    apps = DEFAULT_APPS.slice();
+    setStatus("wait", "DB 연결 대기 중 · 기본 목록 표시");
+    renderAll();
+  }
+}
+
+function friendlyError(error, fallback) {
+  const msg = (error && error.message) ? error.message : "";
+  const code = error && error.code ? String(error.code) : "";
+  const lower = msg.toLowerCase();
+  if (code === "PGRST205" || code === "42P01" || lower.includes("could not find the table")) {
+    return "아직 DB 테이블이 없어요. Supabase SQL Editor에서 supabase.sql을 먼저 실행해 주세요.";
+  }
+  if (lower.includes("invalid login credentials")) return "이메일 또는 비밀번호가 맞지 않아요.";
+  if (lower.includes("email not confirmed")) return "이메일 확인이 아직 안 됐어요. 가입하신 메일함을 확인해 주세요.";
+  if (lower.includes("rate limit") || lower.includes("too many")) return "시도가 너무 잦아요. 잠시 후 다시 시도해 주세요.";
+  if (lower.includes("failed to fetch") || lower.includes("network")) return "인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
+  return `${fallback}${msg ? `: ${msg}` : ""}`;
+}
+
+/* ---------- 렌더 ---------- */
+function categoryList() {
+  const list = ["전체", ...BASE_CATEGORIES];
+  apps.forEach(a => { if (a.category && !list.includes(a.category)) list.push(a.category); });
+  return list;
+}
 
 function renderChips() {
-  const wrap = document.getElementById("catChips");
+  const wrap = $("catChips");
   wrap.innerHTML = "";
-  CATEGORIES.forEach(cat => {
-    const count = cat === "전체" ? DEFAULT_APPS.length : DEFAULT_APPS.filter(a => a.category === cat).length;
+  const list = categoryList();
+  if (!list.includes(activeCat)) activeCat = "전체";
+  list.forEach(cat => {
+    const count = cat === "전체" ? apps.length : apps.filter(a => a.category === cat).length;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip" + (cat === activeCat ? " active" : "");
@@ -330,15 +564,16 @@ function renderChips() {
 }
 
 function renderMakerChips() {
-  const wrap = document.getElementById("makerChips");
+  const wrap = $("makerChips");
   wrap.innerHTML = "";
   const keys = ["전체"];
-  DEFAULT_APPS.forEach(a => {
+  apps.forEach(a => {
     const k = makerKey(a);
     if (!keys.includes(k)) keys.push(k);
   });
+  if (!keys.includes(activeMaker)) activeMaker = "전체";
   keys.forEach(k => {
-    const count = k === "전체" ? DEFAULT_APPS.length : DEFAULT_APPS.filter(a => makerKey(a) === k).length;
+    const count = k === "전체" ? apps.length : apps.filter(a => makerKey(a) === k).length;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip" + (k === activeMaker ? " active" : "");
@@ -352,71 +587,336 @@ function renderMakerChips() {
   });
 }
 
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function safeHref(url) {
+  const u = String(url || "").trim();
+  if (/^https?:\/\//i.test(u)) return u;
+  if (/^pickle:\/\//i.test(u)) return u;
+  return null;
+}
+
 function renderCards() {
-  const grid = document.getElementById("cardsGrid");
+  const grid = $("cardsGrid");
   const q = query.trim().toLowerCase();
-  const list = DEFAULT_APPS.filter(a => {
+  const list = apps.filter(a => {
     const okCat = activeCat === "전체" || a.category === activeCat;
     const okMaker = activeMaker === "전체" || makerKey(a) === activeMaker;
-    const makerText = (a.maker ? `${a.maker} 제작` : UNKNOWN_MAKER).toLowerCase();
-    const okQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.category.toLowerCase().includes(q) || makerText.includes(q);
+    const makerText = makerLabel(a).toLowerCase();
+    const okQ = !q
+      || (a.title || "").toLowerCase().includes(q)
+      || (a.desc || "").toLowerCase().includes(q)
+      || (a.category || "").toLowerCase().includes(q)
+      || makerText.includes(q);
     return okCat && okMaker && okQ;
   });
 
-  document.getElementById("totalCount").textContent = `표시 ${list.length} / 전체 ${DEFAULT_APPS.length}개`;
+  $("totalCount").textContent = `표시 ${list.length} / 전체 ${apps.length}개`;
   grid.innerHTML = "";
 
   if (!list.length) {
-    const emp = document.createElement("div");
-    emp.className = "empty";
-    emp.textContent = "조건에 맞는 앱이 없어요.";
-    grid.appendChild(emp);
+    grid.appendChild(el("div", "empty", apps.length ? "조건에 맞는 앱이 없어요." : "등록된 앱이 아직 없어요. 로그인 후 ‘+ 새 앱 추가’를 눌러 보세요."));
     return;
   }
 
+  const loggedIn = Boolean(session);
+
   list.forEach(app => {
-    const card = document.createElement("article");
-    card.className = "app-card";
-    const cleanUrl = app.url.replace(/^https?:\/\//, "");
-    const isPickle = app.url.startsWith("pickle://");
-    card.innerHTML = `
-      <div class="card-top">
-        <div class="card-icon-wrap">
-          <div class="card-emoji">${app.emoji}</div>
-          <div class="card-title-box">
-            <div class="card-num">#${app.num}</div>
-            <h2 class="card-title"></h2>
-          </div>
-        </div>
-        <div class="card-badges">
-          <span class="cat-badge"></span>
-          <span class="maker-badge"></span>
-        </div>
-      </div>
-      <p class="card-desc"></p>
-      <div class="card-meta"></div>
-      <div class="card-foot">
-        <span class="date-txt">등록 ${app.date}</span>
-        <a class="open-btn${isPickle ? " sub" : ""}" href="${app.url}" target="_blank" rel="noopener noreferrer">${isPickle ? "피클에서 열기" : "열어보기 ↗"}</a>
-      </div>
-    `;
-    card.querySelector(".card-title").textContent = app.title;
-    card.querySelector(".cat-badge").textContent = app.category;
-    card.querySelector(".maker-badge").textContent = makerLabel(app);
-    card.querySelector(".card-desc").textContent = app.desc;
-    card.querySelector(".card-meta").textContent = isPickle ? "피클 미니앱" : cleanUrl;
+    const card = el("article", "app-card");
+
+    const top = el("div", "card-top");
+    const iconWrap = el("div", "card-icon-wrap");
+    iconWrap.appendChild(el("div", "card-emoji", app.emoji || "🧩"));
+    const titleBox = el("div", "card-title-box");
+    titleBox.appendChild(el("div", "card-num", app.num ? `#${app.num}` : ""));
+    titleBox.appendChild(el("h2", "card-title", app.title));
+    iconWrap.appendChild(titleBox);
+    top.appendChild(iconWrap);
+
+    const badges = el("div", "card-badges");
+    badges.appendChild(el("span", "cat-badge", app.category));
+    badges.appendChild(el("span", "maker-badge", makerLabel(app)));
+    top.appendChild(badges);
+    card.appendChild(top);
+
+    card.appendChild(el("p", "card-desc", app.desc || ""));
+
+    const href = safeHref(app.url);
+    let metaText = "주소 없음";
+    if (href && /^pickle:\/\//i.test(href)) metaText = "피클 미니앱";
+    else if (href) metaText = href.replace(/^https?:\/\//i, "");
+    card.appendChild(el("div", "card-meta", metaText));
+
+    const foot = el("div", "card-foot");
+    foot.appendChild(el("span", "date-txt", `등록 ${app.date || "-"}`));
+    const buttons = el("div", "card-buttons");
+
+    const open = el("a", "open-btn" + (href ? "" : " disabled"), href && /^pickle:\/\//i.test(href) ? "피클에서 열기" : "열어보기 ↗");
+    if (href) {
+      open.href = href;
+      open.target = "_blank";
+      open.rel = "noopener noreferrer";
+    }
+    buttons.appendChild(open);
+
+    if (loggedIn) {
+      const editBtn = el("button", "mini-btn", "수정");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", () => openAppForm(app));
+      const delBtn = el("button", "mini-btn danger", "삭제");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", () => deleteApp(app));
+      buttons.appendChild(editBtn);
+      buttons.appendChild(delBtn);
+    }
+    foot.appendChild(buttons);
+    card.appendChild(foot);
     grid.appendChild(card);
   });
 }
 
-document.getElementById("searchInput").addEventListener("input", (e) => {
+function updateAuthUI() {
+  const loggedIn = Boolean(session);
+  $("loginOpenBtn").hidden = loggedIn;
+  $("logoutBtn").hidden = !loggedIn;
+  $("addAppBtn").hidden = !loggedIn;
+  $("userEmail").hidden = !loggedIn;
+  $("userEmail").textContent = loggedIn ? (session.user && session.user.email) || "" : "";
+}
+
+function renderAll() {
+  renderChips();
+  renderMakerChips();
+  renderCards();
+  updateAuthUI();
+}
+
+/* ---------- 모달 ---------- */
+function openModal(id) {
+  $(id).hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeModal(id) {
+  $(id).hidden = true;
+  if ($("loginModal").hidden && $("appModal").hidden) document.body.style.overflow = "";
+}
+document.querySelectorAll("[data-close]").forEach(btn => {
+  btn.addEventListener("click", () => closeModal(btn.dataset.close));
+});
+["loginModal", "appModal"].forEach(id => {
+  $(id).addEventListener("click", e => { if (e.target === $(id)) closeModal(id); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (!$("appModal").hidden) closeModal("appModal");
+    else if (!$("loginModal").hidden) closeModal("loginModal");
+  }
+});
+
+/* ---------- 로그인 ---------- */
+$("loginOpenBtn").addEventListener("click", () => {
+  if (!db) {
+    alert("Supabase 설정(config.js)을 불러오지 못해 로그인을 열 수 없어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
+    return;
+  }
+  $("loginError").hidden = true;
+  openModal("loginModal");
+  $("loginEmail").focus();
+});
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  const errBox = $("loginError");
+  errBox.hidden = true;
+  const btn = $("loginSubmit");
+  btn.disabled = true;
+  btn.textContent = "로그인 중…";
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  btn.disabled = false;
+  btn.textContent = "로그인";
+  if (error) {
+    errBox.textContent = friendlyError(error, "로그인하지 못했습니다");
+    errBox.hidden = false;
+    return;
+  }
+  $("loginPassword").value = "";
+  closeModal("loginModal");
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  if (db) await db.auth.signOut();
+});
+
+/* ---------- 앱 추가/수정 ---------- */
+const makerQuick = $("makerQuick");
+MAKER_QUICK.forEach(name => {
+  const b = el("button", "quick-btn", name);
+  b.type = "button";
+  b.addEventListener("click", () => {
+    $("fMaker").value = name === "미확인" ? "" : name;
+    markMakerQuick();
+  });
+  makerQuick.appendChild(b);
+});
+function markMakerQuick() {
+  const val = $("fMaker").value.trim();
+  makerQuick.querySelectorAll(".quick-btn").forEach(b => {
+    const target = b.textContent === "미확인" ? "" : b.textContent;
+    b.classList.toggle("active", val === target);
+  });
+}
+$("fMaker").addEventListener("input", markMakerQuick);
+
+function fillCategorySelect(selected) {
+  const sel = $("fCategory");
+  sel.innerHTML = "";
+  const cats = [...BASE_CATEGORIES];
+  if (selected && !cats.includes(selected)) cats.push(selected);
+  cats.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = c;
+    sel.appendChild(o);
+  });
+  const custom = document.createElement("option");
+  custom.value = CUSTOM_CAT;
+  custom.textContent = "＋ 새 분류 직접 입력";
+  sel.appendChild(custom);
+  sel.value = (selected && cats.includes(selected)) ? selected : BASE_CATEGORIES[0];
+  $("fCategoryCustomWrap").hidden = true;
+  $("fCategoryCustom").value = "";
+}
+$("fCategory").addEventListener("change", () => {
+  const isCustom = $("fCategory").value === CUSTOM_CAT;
+  $("fCategoryCustomWrap").hidden = !isCustom;
+  if (isCustom) $("fCategoryCustom").focus();
+});
+
+function openAppForm(app = null) {
+  if (!session) return;
+  if (!dbReady) {
+    alert("아직 Supabase DB와 연결되지 않았어요.\nSupabase SQL Editor에서 supabase.sql을 먼저 실행한 뒤, 상단 상태 배지를 눌러 다시 연결해 주세요.");
+    return;
+  }
+  const errBox = $("appError");
+  errBox.hidden = true;
+  $("appModalTitle").textContent = app ? "앱 수정" : "새 앱 추가";
+  $("fId").value = app ? app.id : "";
+  $("fNum").value = app ? (app.num || "") : "";
+  $("fEmoji").value = app ? (app.emoji || "🧩") : "🧩";
+  $("fTitle").value = app ? app.title : "";
+  $("fUrl").value = app ? app.url : "";
+  $("fMaker").value = app && app.maker ? app.maker : "";
+  $("fDesc").value = app ? (app.desc || "") : "";
+  $("fDate").value = app ? (app.date || "") : new Date().toISOString().slice(0, 10);
+  fillCategorySelect(app ? app.category : BASE_CATEGORIES[0]);
+  markMakerQuick();
+  openModal("appModal");
+  $("fTitle").focus();
+}
+
+$("addAppBtn").addEventListener("click", () => openAppForm(null));
+
+$("appForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errBox = $("appError");
+  errBox.hidden = true;
+
+  const title = $("fTitle").value.trim();
+  const url = $("fUrl").value.trim();
+  if (!title) { errBox.textContent = "제목을 입력해 주세요."; errBox.hidden = false; return; }
+  if (!/^https?:\/\/[^\s]+$/i.test(url)) {
+    errBox.textContent = "주소는 http:// 또는 https:// 로 시작해야 해요.";
+    errBox.hidden = false;
+    return;
+  }
+  let category = $("fCategory").value;
+  if (category === CUSTOM_CAT) {
+    category = $("fCategoryCustom").value.trim();
+    if (!category) { errBox.textContent = "새 분류 이름을 입력해 주세요."; errBox.hidden = false; return; }
+  }
+  const maker = $("fMaker").value.trim();
+
+  const id = $("fId").value;
+  const app = {
+    id: id || `app-${Date.now()}`,
+    num: $("fNum").value.trim(),
+    emoji: $("fEmoji").value.trim() || "🧩",
+    category,
+    title,
+    desc: $("fDesc").value.trim(),
+    url,
+    date: $("fDate").value || new Date().toISOString().slice(0, 10),
+    maker: maker || null
+  };
+
+  const btn = $("appSubmit");
+  btn.disabled = true;
+  btn.textContent = "저장 중…";
+  let error = null;
+  if (id) {
+    const row = toRow(app);
+    delete row.updated_at;
+    row.updated_at = new Date().toISOString();
+    ({ error } = await db.from(TABLE).update(row).eq("id", id));
+  } else {
+    const row = toRow(app);
+    row.id = app.id;
+    row.created_at = new Date().toISOString();
+    ({ error } = await db.from(TABLE).insert(row));
+  }
+  btn.disabled = false;
+  btn.textContent = "저장";
+  if (error) {
+    errBox.textContent = friendlyError(error, "저장하지 못했습니다");
+    errBox.hidden = false;
+    return;
+  }
+  closeModal("appModal");
+  await loadApps();
+});
+
+async function deleteApp(app) {
+  if (!session) return;
+  if (!confirm(`‘${app.title}’ 앱을 목록에서 지울까요?`)) return;
+  const { error } = await db.from(TABLE).delete().eq("id", app.id);
+  if (error) {
+    alert(friendlyError(error, "지우지 못했습니다"));
+    return;
+  }
+  await loadApps();
+}
+
+/* ---------- 검색 / 상태 배지 ---------- */
+$("searchInput").addEventListener("input", (e) => {
   query = e.target.value;
   renderCards();
 });
+$("dbStatus").addEventListener("click", () => { loadApps(); });
 
-renderChips();
-renderMakerChips();
-renderCards();
+/* ---------- 시작 ---------- */
+(async () => {
+  renderAll();
+  if (db) {
+    try {
+      const { data } = await db.auth.getSession();
+      session = data && data.session ? data.session : null;
+    } catch (_) { session = null; }
+    db.auth.onAuthStateChange((_event, nextSession) => {
+      session = nextSession;
+      renderAll();
+    });
+    updateAuthUI();
+  }
+  await loadApps();
+})();
 </script>
 </body>
 </html>
