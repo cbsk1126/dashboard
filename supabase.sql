@@ -52,7 +52,7 @@ create policy "dashboard_apps_authenticated_delete"
 grant select on public.dashboard_apps to anon, authenticated;
 grant insert, update, delete on public.dashboard_apps to authenticated;
 
--- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 추가 · 이미 같은 id가 있으면 건드리지 않음)
+-- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 · app-15·16 목구멍 삼겹살 POS·원격 열람 추가 · 이미 같은 id가 있으면 건드리지 않음)
 insert into public.dashboard_apps
   (id, num, emoji, category, title, description, url, added_date, maker)
 values
@@ -146,5 +146,19 @@ values
     '로그인한 계정만 보는 비공개 아침 룩 · 저녁 해변 사진·동영상 앨범',
     'https://happycheon.github.io/lookbook/',
     '2026-12-29', null
+  ),
+  (
+    'app-15', '15', '🧾', '매장·홍보',
+    '목구멍 삼겹살 수라바야 · 매장 POS',
+    '수라바야 목구멍 삼겹살 매장용 POS 테스트판 · 테이블·포장·주문·결제·마감',
+    'https://happycheon.github.io/mokgumeong-pos/',
+    '2026-12-29', '클로드'
+  ),
+  (
+    'app-16', '16', '📊', '매장·홍보',
+    '목구멍 삼겹살 · 원격 열람',
+    '사장·원격 열람·세무 담당 계정별 매출·매입·마감·세금 원격 열람 (읽기 전용)',
+    'https://happycheon.github.io/mokgumeong-pos/remote.html',
+    '2026-12-29', '클로드'
   )
 on conflict (id) do nothing;
