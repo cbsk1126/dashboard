@@ -424,10 +424,14 @@ const DEFAULT_APPS = [
   { id: "app-13", num: "13", emoji: "🎬", category: "콘텐츠·영상",
     title: "영상 편집 공간",
     desc: "9:16 세로 영상(토킹헤드·브이로그·나레이션)의 제목·자막·컷을 편집하는 공간",
-    url: "https://cccbbbsss1126.github.io/webapps/video-editor/", date: "2026-12-23", maker: "뮤즈" }
+    url: "https://cccbbbsss1126.github.io/webapps/video-editor/", date: "2026-12-23", maker: "뮤즈" },
+  { id: "app-14", num: "14", emoji: "📸", category: "개인·앨범",
+    title: "해피 룩북 갤러리",
+    desc: "로그인한 계정만 보는 비공개 아침 룩 · 저녁 해변 사진·동영상 앨범",
+    url: "https://happycheon.github.io/lookbook/", date: "2026-12-29", maker: null }
 ];
 
-const BASE_CATEGORIES = ["블로그·체험단", "콘텐츠·영상", "일정·달력", "언어·학습", "매장·홍보", "여행·게임"];
+const BASE_CATEGORIES = ["블로그·체험단", "콘텐츠·영상", "일정·달력", "언어·학습", "매장·홍보", "여행·게임", "개인·앨범"];
 const MAKER_QUICK = ["클로드", "코덱스", "뮤즈", "사랑(피클)", "다른 에이전트", "미확인"];
 const UNKNOWN_MAKER = "제작자 미확인";
 const TABLE = "dashboard_apps";
@@ -481,6 +485,29 @@ function toRow(app) {
   };
 }
 
+/* ---------- 저장소 기본 목록 보완 ----------
+   Supabase DB에 아직 없는 기본 앱(저장소가 관리하는 카드)은 DB 목록에 합쳐서 보여 준다.
+   DB에 같은 id 또는 같은 주소가 있으면 DB 쪽만 보여 준다(DB 수정·삭제가 우선). */
+function normalizeUrl(u) {
+  return String(u || "").trim().replace(/\/+$/, "").toLowerCase();
+}
+function compareApps(a, b) {
+  const da = a.date || "", dbb = b.date || "";
+  if (da !== dbb) return da < dbb ? 1 : -1;
+  const na = String(a.num || ""), nb = String(b.num || "");
+  if (na.length !== nb.length) return nb.length - na.length;
+  return nb < na ? -1 : (nb > na ? 1 : 0);
+}
+function mergeDefaultApps(dbApps) {
+  const ids = new Set(dbApps.map(a => a.id));
+  const urls = new Set(dbApps.map(a => normalizeUrl(a.url)));
+  const extras = DEFAULT_APPS
+    .filter(a => !ids.has(a.id) && !urls.has(normalizeUrl(a.url)))
+    .map(a => Object.assign({}, a, { repoOnly: true }));
+  if (!extras.length) return dbApps;
+  return dbApps.concat(extras).sort(compareApps);
+}
+
 function setStatus(kind, text) {
   const badge = $("dbStatus");
   badge.classList.remove("ok", "wait");
@@ -511,7 +538,7 @@ async function loadApps() {
       return;
     }
     dbReady = true;
-    apps = (data || []).map(fromRow);
+    apps = mergeDefaultApps((data || []).map(fromRow));
     setStatus("ok", "Supabase 실시간 동기화 중");
     renderAll();
   } catch (e) {
@@ -664,7 +691,7 @@ function renderCards() {
     }
     buttons.appendChild(open);
 
-    if (loggedIn) {
+    if (loggedIn && !app.repoOnly) {
       const editBtn = el("button", "mini-btn", "수정");
       editBtn.type = "button";
       editBtn.addEventListener("click", () => openAppForm(app));

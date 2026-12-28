@@ -52,7 +52,7 @@ create policy "dashboard_apps_authenticated_delete"
 grant select on public.dashboard_apps to anon, authenticated;
 grant insert, update, delete on public.dashboard_apps to authenticated;
 
--- 처음 12개 앱 기본 목록 (이미 같은 id가 있으면 건드리지 않음)
+-- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 추가 · 이미 같은 id가 있으면 건드리지 않음)
 insert into public.dashboard_apps
   (id, num, emoji, category, title, description, url, added_date, maker)
 values
@@ -139,5 +139,12 @@ values
     '9:16 세로 영상(토킹헤드·브이로그·나레이션)의 제목·자막·컷을 편집하는 공간',
     'https://cccbbbsss1126.github.io/webapps/video-editor/',
     '2026-12-23', '뮤즈'
+  ),
+  (
+    'app-14', '14', '📸', '개인·앨범',
+    '해피 룩북 갤러리',
+    '로그인한 계정만 보는 비공개 아침 룩 · 저녁 해변 사진·동영상 앨범',
+    'https://happycheon.github.io/lookbook/',
+    '2026-12-29', null
   )
 on conflict (id) do nothing;
