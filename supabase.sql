@@ -52,7 +52,7 @@ create policy "dashboard_apps_authenticated_delete"
 grant select on public.dashboard_apps to anon, authenticated;
 grant insert, update, delete on public.dashboard_apps to authenticated;
 
--- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 · app-15·16 목구멍 삼겹살 POS·원격 열람 추가 · 이미 같은 id가 있으면 건드리지 않음)
+-- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 · app-15·16 목구멍 삼겹살 POS·원격 열람 · 2026-12-30 app-17 HappyCheon 카드뉴스 추가 · 이미 같은 id가 있으면 건드리지 않음)
 insert into public.dashboard_apps
   (id, num, emoji, category, title, description, url, added_date, maker)
 values
@@ -160,5 +160,12 @@ values
     '사장·원격 열람·세무 담당 계정별 매출·매입·마감·세금 원격 열람 (읽기 전용)',
     'https://happycheon.github.io/mokgumeong-pos/remote.html',
     '2026-12-29', '클로드'
+  ),
+  (
+    'app-17', '17', '🖼️', '콘텐츠·영상',
+    'HappyCheon 카드뉴스',
+    '블로그 글·메모나 AI 요청문으로 카드를 만들고 색·무늬·사진·스티커로 꾸며 이미지·PDF·영상으로 내보내는 카드뉴스 제작 앱',
+    'https://cccbbbsss1126.github.io/happycheon-cardnews/',
+    '2026-12-30', null
   )
 on conflict (id) do nothing;
