@@ -52,7 +52,7 @@ create policy "dashboard_apps_authenticated_delete"
 grant select on public.dashboard_apps to anon, authenticated;
 grant insert, update, delete on public.dashboard_apps to authenticated;
 
--- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 · app-15·16 목구멍 삼겹살 POS·원격 열람 · 2026-12-30 app-17 HappyCheon 카드뉴스 추가 · 이미 같은 id가 있으면 건드리지 않음)
+-- 기본 앱 목록 (2026-12-29 app-14 해피 룩북 갤러리 · app-15·16 목구멍 삼겹살 POS·원격 열람 · 2026-12-30 app-17 HappyCheon 카드뉴스 · 2026-12-31 app-18 축하영상 만들기 추가 · 이미 같은 id가 있으면 건드리지 않음)
 insert into public.dashboard_apps
   (id, num, emoji, category, title, description, url, added_date, maker)
 values
@@ -167,5 +167,12 @@ values
     '블로그 글·메모나 AI 요청문으로 카드를 만들고 색·무늬·사진·스티커로 꾸며 이미지·PDF·영상으로 내보내는 카드뉴스 제작 앱',
     'https://cccbbbsss1126.github.io/happycheon-cardnews/',
     '2026-12-30', null
+  ),
+  (
+    'app-18', '18', '🎉', '콘텐츠·영상',
+    '축하영상 만들기',
+    '사진·동영상(또는 문구만)에 흐르는 문구·고정 문구·지시사항(풍선·꽃가루 등)·입체 효과·AI 음성을 넣어 축하영상을 만드는 웹앱 (넣은 파일은 기기 밖으로 나가지 않음)',
+    'https://happycheon.github.io/celebration-video/',
+    '2026-12-31', '클로드'
   )
 on conflict (id) do nothing;
